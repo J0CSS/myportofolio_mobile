@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 
 class ExperienceItemCard extends StatelessWidget {
   final ItemHomepage item;
@@ -16,20 +17,19 @@ class ExperienceItemCard extends StatelessWidget {
       child: InkWell(
         // Aksi ketika kartu ditekan oleh pengguna.
         onTap: () {
-          // Menampilkan SnackBar dengan pesan interaktif.
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text("Kamu telah menekan tombol ${item.name}!"),
-              ),
-            );
-
-          // Navigate ke halaman yang sesuai
-          if (item.name == "Tambah Experience") {
+          if (item.name == "Lihat Experience") {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => ExperienceFormPage()),
+              MaterialPageRoute<void>(
+                builder: (_) => const ExperienceListScreen(),
+              ),
+            );
+          } else if (item.name == "Tambah Experience") {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const ExperienceFormPage(),
+              ),
             );
           }
         },

@@ -72,7 +72,8 @@ class MyHomePage extends StatelessWidget {
                   return true;
                 })
                 .map((item) {
-                  if (item.name == "Tambah Experience") {
+                  if (item.name == "Lihat Experience" ||
+                      item.name == "Tambah Experience") {
                     return ExperienceItemCard(item);
                   }
                   return ProjectItemCard(item);
