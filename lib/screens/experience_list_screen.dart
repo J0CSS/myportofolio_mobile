@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/screens/experience_detail_screen.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
@@ -108,6 +109,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                   ),
                   child: ListTile(
                     title: Text(experience.title),
+                    trailing: const Icon(Icons.chevron_right),
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Column(
@@ -127,6 +129,15 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                         ],
                       ),
                     ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              ExperienceDetailScreen(experience: experience),
+                        ),
+                      );
+                    },
                   ),
                 );
               },
