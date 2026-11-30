@@ -31,6 +31,11 @@ python manage.py runserver
 # Terminal 2 (in the Flutter repository)
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
 
+Django PWS + Chrome / Flutter Web:
+
+# Terminal 1 (in the Flutter repository)
+flutter run -d chrome --web-port=57423 --dart-define=API_BASE_URL=https://joshua-carnsyn-myportofolio.pws.cs.ui.ac.id
+
 ### Backend Django
 
 - Repositori backend Django: [myportofolio](https://pws.cs.ui.ac.id/joshua.carnsyn/myportofolio)
