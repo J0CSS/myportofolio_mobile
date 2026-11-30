@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
 
 class ExperienceFormPage extends StatefulWidget {
   const ExperienceFormPage({super.key});
@@ -16,6 +22,7 @@ class _ExperienceFormPage extends State<ExperienceFormPage> {
   String _thumbnail = "";
   String _startedAt = "";
   String _endedAt = "";
+  bool _isSubmitting = false;
 
   final Map<String, String> _categories = {
     'internship': 'Internship',
@@ -82,6 +89,112 @@ class _ExperienceFormPage extends State<ExperienceFormPage> {
       }
     }
     return null;
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      final allowed = await ensureLoggedIn(context);
+      if (!mounted || !allowed) return;
+
+      final token = context.read<AuthState>().token;
+      if (token == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Please log in before saving.")),
+        );
+        return;
+      }
+
+      final experience = Experience(
+        title: _title.trim(),
+        description: _description.trim(),
+        category: _category,
+        thumbnail: _thumbnail.trim().isEmpty ? null : _thumbnail.trim(),
+        startedAt: _startedAt.trim().isEmpty ? null : _startedAt.trim(),
+        endedAt: _endedAt.trim().isEmpty ? null : _endedAt.trim(),
+      );
+
+      final createdExperience = await context
+          .read<ApiClient>()
+          .createExperience(experience, token: token);
+      if (!mounted) return;
+
+      final openList = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Experience berhasil ditambahkan!'),
+          content: Text('"${createdExperience.title}" berhasil disimpan.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Tetap di form'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Lihat Experience'),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted) return;
+      if (openList == true) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const ExperienceListScreen()),
+        );
+      }
+    } on ApiException catch (error) {
+      if (!mounted) return;
+
+      if (error.statusCode == 401) {
+        final authState = context.read<AuthState>();
+        try {
+          await authState.logout();
+        } catch (_) {
+          // AuthState clears the local token even if server logout fails.
+        }
+        if (!mounted) return;
+
+        final loggedInAgain = await ensureLoggedIn(context);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              loggedInAgain
+                  ? 'Login berhasil. Tekan Save lagi untuk mengirim experience.'
+                  : 'Sesi berakhir. Login untuk mengirim experience.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Gagal menyimpan experience (HTTP ${error.statusCode}): '
+            '${error.message}',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal menyimpan experience: $error')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
   }
 
   @override
@@ -286,6 +399,17 @@ class _ExperienceFormPage extends State<ExperienceFormPage> {
                       "Save",
                       style: TextStyle(color: Colors.white),
                     ),
+                    onPressed: _isSubmitting ? null : _submit,
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text(
+                            "Save",
+                            style: TextStyle(color: Colors.white),
+                          ),
                   ),
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
 class ExperienceItemCard extends StatelessWidget {
   final ItemHomepage item;
@@ -16,7 +17,7 @@ class ExperienceItemCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         // Aksi ketika kartu ditekan oleh pengguna.
-        onTap: () {
+        onTap: () async {
           if (item.name == "Lihat Experience") {
             Navigator.push(
               context,
@@ -25,6 +26,9 @@ class ExperienceItemCard extends StatelessWidget {
               ),
             );
           } else if (item.name == "Tambah Experience") {
+            final allowed = await ensureLoggedIn(context);
+            if (!context.mounted || !allowed) return;
+
             Navigator.push(
               context,
               MaterialPageRoute<void>(
