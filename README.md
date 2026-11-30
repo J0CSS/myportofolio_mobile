@@ -1,3 +1,44 @@
+[![CI](https://github.com/J0CSS/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/J0CSS/myportofolio_mobile/actions/workflows/main.yaml)
+
+## Setup
+
+### Prasyarat
+
+- Flutter SDK dan Dart SDK
+- Backend Django yang berjalan secara lokal atau sudah di-deploy
+
+### Instalasi dan Code Generation
+
+Pasang dependency aplikasi:
+
+```bash
+flutter pub get
+```
+
+Generate berkas model JSON:
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+### Menjalankan Aplikasi
+
+Django Lokal + Chrome / Flutter Web:
+
+# Terminal 1 (in the Django repository)
+python manage.py runserver
+
+# Terminal 2 (in the Flutter repository)
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+
+### Backend Django
+
+- Repositori backend Django: [myportofolio](https://pws.cs.ui.ac.id/joshua.carnsyn/myportofolio)
+- URL dasar API: [https://joshua-carnsyn-myportofolio.pws.cs.ui.ac.id](https://joshua-carnsyn-myportofolio.pws.cs.ui.ac.id)
+- Endpoint Experience: [https://joshua-carnsyn-myportofolio.pws.cs.ui.ac.id/api/v1/experiences/](https://joshua-carnsyn-myportofolio.pws.cs.ui.ac.id/api/v1/experiences/)
+
+
+
 ### Tugas 7
 
 1. Widget tree adalah susunan widget dengan layer yang membentuk ui flutter. Widget di tingkat atas menjadi parent bagi widget yang berada di dalamnya. Parent mengatur struktur dan anak mengisi bagian yang disediakan parent.
@@ -66,3 +107,22 @@ Opsi Home di drawer membawa pengguna kembali ke halaman utama dengan cara memaka
 4. GlobalKey<FormState> memberi akses ke status formulir. Setiap validator memeriksa nilai kolom, lalu validate() mengecek saat tombol save ditekan. Contohnya, URL thumbnail abc ditolak karena bukan URL http atau https yang valid. Memilih jenis kolom atau papan ketik yang sesuai membantu pengguna memasukkan data, tetapi tidak memastikan nilainya valid, recheck dengan logika lain tetap diperlukan.
 
 AI Disclosure: Tidak memakai AI untuk tugas ini
+
+
+### Tugas 9
+1. @JsonSerializable(fieldRename: FieldRename.snake) membuat konversi antara nama field Dart dan kunci JSON Django konsisten. Contohnya, startedAt dikirim sebagai started_at. Ini mengurangi risiko salah ketik atau salah format jika setiap widget membuat Map<String, dynamic> sendiri. @JsonKey(includeToJson: false) mencegah field yang hanya dikirim server—seperti id Experience—ikut masuk ke body POST. Server yang membuat ID tersebut. Contoh bug yang dicegah: mengirim startedAt padahal serializer Django mengharapkan started_at, sehingga tanggal bisa tidak dikenali atau ditolak
+
+2. Future dibuat di initState() supaya permintaan API dibuat sekali saat layar dibuka. Jika dibuat di dalam build(), setiap rebuild dapat membuat Future baru dan mengirim GET berulang kali. ApiClient melempar ApiException untuk respons non-2xx agar pemanggil tahu permintaan gagal dan dapat memeriksa status serta pesan respons. Misalnya, layar form dapat mengenali status 401, menghapus sesi, lalu meminta pengguna login lagi. Kalau ApiClient mengembalikan null, informasi status error mudah hilang atau tertukar dengan nilai kosong yang sah.
+
+3. SessionAuthentication memakai sesi login Django, yang biasanya disimpan di cookie browser. Cara ini cocok untuk situs Django dan permintaan AJAX dalam konteks sesi yang sama. Untuk POST, PUT, PATCH, atau DELETE, permintaan terautentikasi juga perlu token CSRF TokenAuthentication cocok untuk aplikasi mobile: aplikasi mengirim token melalui header Authorization: Token <key>, tanpa bergantung pada cookie sesi browser. DRF secara khusus mendokumentasikan token authentication untuk klien mobile atau desktop. 
+
+Backend tetap mengaktifkan SessionAuthentication agar alur login berbasis sesi di situs Django dan klien browser yang sudah ada tetap berfungsi. Aplikasi Flutter memakai TokenAuthentication untuk permintaan yang membutuhkan login. Kedua metode dapat hidup berdampingan; izin baca publik atau izin tulis tetap ditentukan oleh permission pada endpoint.
+
+4. Job build memakai reusable workflow flutter_package.yml dari very_good_workflows. Pada konfigurasi proyek ini, workflow menyiapkan Flutter dan dependency, lalu menjalankan code generation, pemeriksaan format, analisis Flutter, serta test dan pengumpulan coverage. Proyek mengatur batas minimal coverage menjadi 0, sehingga coverage dihitung tetapi tidak ada persentase minimum yang harus dicapai. Berkas *.g.dart dikecualikan dari laporan coverage.
+
+Job build_apk baru berjalan setelah build sukses. Job ini mengambil kode, memasang dependency, membuat ulang kode JSON, memastikan variabel API_BASE_URL tersedia, membangun APK release, lalu mengunggahnya sebagai artefak bernama app-release-apk.
+
+Berkas *.g.dart diabaikan Git karena isinya dihasilkan dari model dan anotasi, sehingga tidak perlu disimpan sebagai salinan kode turunan. CI tetap bisa menggunakannya karena menjalankan build_runner sebelum analisis dan build. Dengan begitu, berkas tersebut dibuat saat dibutuhkan dan tidak menjadi usang akibat perubahan model.
+
+AI Disclosure
+Gen AI yang digunakan adalah chatgpt luna 6 medium. Startegi prompting adalah dari awal mencantumkan tutorial dn tugas sepenuhnya agar ai dpat memahami konteks secara akurat. Kemudian saya akan mengerjakan codenya sendiri terlebih dahulu dan menanyakan AI apakah sudah sesuai dengan checklist. Pada tugas ini AI mempunyai beberapa peran, yaitu mereview ulang checklist, membetulkan code, dan memperbaiki CI build error.  
