@@ -82,11 +82,16 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Experience'),
-            // Navigasi ke halaman tambah proyek
-            onTap: () {
+            onTap: () async {
+              Navigator.pop(context);
+              final allowed = await ensureLoggedIn(context);
+              if (!context.mounted || !allowed) return;
+
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(builder: (context) => ExperienceFormPage()),
+                MaterialPageRoute<void>(
+                  builder: (_) => const ExperienceFormPage(),
+                ),
               );
             },
           ),
